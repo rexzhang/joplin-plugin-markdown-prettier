@@ -14,6 +14,7 @@ import { fileURLToPath } from 'node:url';
 import fs from 'fs-extra';
 import chalk from 'chalk';
 import CopyPlugin from 'copy-webpack-plugin';
+import webpack from 'webpack';
 import { createSync as createTarSync } from 'tar';
 import { globSync } from 'glob';
 
@@ -145,6 +146,11 @@ const baseConfig = {
 				},
 				exclude: /node_modules/,
 			},
+			// wasm_exec.cjs defines the Go class used by sh-syntax; keep it despite package sideEffects metadata.
+			{
+				test: /sh-syntax[\\/]vendors[\\/]wasm_exec\.cjs$/,
+				sideEffects: true,
+			},
 		],
 	},
 };
@@ -155,6 +161,9 @@ const pluginConfig = {
 	resolve: {
 		alias: {
 			api: path.resolve(rootDir, 'api'),
+			// sh-syntax loads main.wasm from its package directory; load the copy shipped beside index.js instead.
+			'sh-syntax$': path.resolve(rootDir, 'src/shSyntax.ts'),
+			'sh-syntax/browser$': path.resolve(rootDir, 'node_modules/sh-syntax/lib/browser.js'),
 		},
 		fallback: moduleFallback,
 		// JSON files can also be required from scripts so we include this.
@@ -166,6 +175,8 @@ const pluginConfig = {
 		path: distDir,
 	},
 	plugins: [
+		// Only the Shell parser is exposed, so omit the unused Dockerfile formatter and its lazy chunk.
+		new webpack.IgnorePlugin({ resourceRegExp: /^@reteps\/dockerfmt$/ }),
 		new CopyPlugin({
 			patterns: [
 				{
@@ -180,6 +191,14 @@ const pluginConfig = {
 							'**/*.tsx',
 						],
 					},
+				},
+				{
+					from: 'node_modules/sh-syntax/main.wasm',
+					to: path.resolve(rootDir, 'dist/sh-syntax.wasm'),
+				},
+				{
+					from: 'node_modules/@dprint/toml/plugin.wasm',
+					to: path.resolve(rootDir, 'dist/dprint-toml.wasm'),
 				},
 			],
 		}),
@@ -224,6 +243,7 @@ const extraScriptConfig = {
 
 const createArchiveConfig = {
 	mode: 'production',
+	target: 'node',
 	stats: 'errors-only',
 	entry: './dist/index.js',
 	resolve: {

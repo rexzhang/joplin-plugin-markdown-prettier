@@ -31,7 +31,13 @@
     "webpack-cli": "^7.3.3"
   },
   "dependencies": {
+    "@dprint/formatter": "^0.6.0",
+    "@dprint/toml": "^0.11.3",
+    "@prettier/plugin-xml": "^3.4.2",
     "diff-match-patch-es": "^2.0.1",
-    "prettier": "^3.10.3"
+    "prettier": "^3.10.3",
+    "prettier-plugin-sh": "^0.20.2",
+    "prettier-plugin-sql": "^0.20.0",
+    "sh-syntax": "^0.7.0"
   }
 }

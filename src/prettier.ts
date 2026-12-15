@@ -1,3 +1,4 @@
+import xml from "@prettier/plugin-xml";
 import * as prettier from "prettier/standalone";
 import * as babel from "prettier/plugins/babel";
 import * as estree from "prettier/plugins/estree";
@@ -7,6 +8,9 @@ import * as markdown from "prettier/plugins/markdown";
 import * as postcss from "prettier/plugins/postcss";
 import * as typescript from "prettier/plugins/typescript";
 import * as yaml from "prettier/plugins/yaml";
+import * as sh from "prettier-plugin-sh";
+import sql from "prettier-plugin-sql";
+import tomlPlugin from "./dprintToml";
 
 export type ProseWrap = "preserve" | "always" | "never";
 export type EndOfLine = "lf" | "crlf" | "cr" | "auto";
@@ -17,6 +21,10 @@ export interface EmbeddedLanguageGroups {
   html: boolean;
   yamlGraphql: boolean;
   markdown: boolean;
+  shell: boolean;
+  xml: boolean;
+  sql: boolean;
+  toml: boolean;
 }
 
 export interface PrettierSettings {
@@ -40,6 +48,10 @@ export const DEFAULT_PRETTIER_SETTINGS: PrettierSettings = {
     html: false,
     yamlGraphql: false,
     markdown: false,
+    shell: false,
+    xml: false,
+    sql: false,
+    toml: false,
   },
 };
 
@@ -75,12 +87,32 @@ function markdownPlugin(formatNestedMarkdown: boolean) {
   };
 }
 
+const shellPlugin = {
+  languages: sh.languages.filter((language) => language.name === "Shell"),
+  parsers: { sh: sh.parsers.sh },
+  printers: { sh: sh.printers.sh },
+  options: sh.options,
+};
+
+const xmlPlugin = {
+  ...xml,
+  // Match XML/SVG fence labels and aliases only, not unrelated file extensions.
+  languages:
+    xml.languages
+      ?.filter((language) => language.name === "XML" || language.name === "SVG")
+      .map((language) => ({ ...language, extensions: undefined, filenames: undefined })) ?? [],
+};
+
 function embeddedPlugins(groups: EmbeddedLanguageGroups) {
   const plugins: any[] = [markdownPlugin(groups.markdown)];
   if (groups.javascript) plugins.push(babel, estree, typescript);
   if (groups.css) plugins.push(postcss);
   if (groups.html) plugins.push(html);
   if (groups.yamlGraphql) plugins.push(yaml, graphql);
+  if (groups.shell) plugins.push(shellPlugin);
+  if (groups.xml) plugins.push(xmlPlugin);
+  if (groups.sql) plugins.push(sql);
+  if (groups.toml) plugins.push(tomlPlugin);
   return plugins;
 }
 

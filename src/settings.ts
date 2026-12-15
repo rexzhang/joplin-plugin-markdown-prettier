@@ -20,6 +20,10 @@ const FORMAT_EMBEDDED_CSS_SETTING = "formatEmbeddedCss";
 const FORMAT_EMBEDDED_HTML_SETTING = "formatEmbeddedHtml";
 const FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING = "formatEmbeddedYamlGraphql";
 const FORMAT_EMBEDDED_MARKDOWN_SETTING = "formatEmbeddedMarkdown";
+const FORMAT_EMBEDDED_SHELL_SETTING = "formatEmbeddedShell";
+const FORMAT_EMBEDDED_XML_SETTING = "formatEmbeddedXml";
+const FORMAT_EMBEDDED_SQL_SETTING = "formatEmbeddedSql";
+const FORMAT_EMBEDDED_TOML_SETTING = "formatEmbeddedToml";
 
 function isProseWrap(value: unknown): value is ProseWrap {
   return value === "preserve" || value === "always" || value === "never";
@@ -112,15 +116,7 @@ export async function registerSettings() {
       label: "Format current note before sync",
       description: "Automatically format the current note when synchronization starts",
     },
-    [FORMAT_EMBEDDED_JAVASCRIPT_SETTING]: {
-      section: SETTINGS_SECTION,
-      type: SettingItemType.Bool,
-      value: false,
-      public: true,
-      advanced: true,
-      label: "Format JavaScript, TypeScript, JSX, and JSON code blocks",
-      description: "Format matching fenced code blocks with Prettier",
-    },
+    // Advanced language groups, ordered by group name
     [FORMAT_EMBEDDED_CSS_SETTING]: {
       section: SETTINGS_SECTION,
       type: SettingItemType.Bool,
@@ -139,13 +135,13 @@ export async function registerSettings() {
       label: "Format HTML and Vue code blocks",
       description: "Format matching fenced code blocks with Prettier",
     },
-    [FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING]: {
+    [FORMAT_EMBEDDED_JAVASCRIPT_SETTING]: {
       section: SETTINGS_SECTION,
       type: SettingItemType.Bool,
       value: false,
       public: true,
       advanced: true,
-      label: "Format YAML and GraphQL code blocks",
+      label: "Format JavaScript, TypeScript, JSX, and JSON code blocks",
       description: "Format matching fenced code blocks with Prettier",
     },
     [FORMAT_EMBEDDED_MARKDOWN_SETTING]: {
@@ -156,6 +152,51 @@ export async function registerSettings() {
       advanced: true,
       label: "Format Markdown code blocks",
       description: "Format nested fenced Markdown code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_SHELL_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format Shell code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_SQL_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format SQL code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_TOML_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format TOML code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_XML_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format XML and SVG code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format YAML and GraphQL code blocks",
+      description: "Format matching fenced code blocks with Prettier",
     },
     [SHOW_DIFF_PREVIEW_SETTING]: {
       section: SETTINGS_SECTION,
@@ -191,6 +232,10 @@ export async function loadPrettierSettings(): Promise<PrettierSettings> {
     FORMAT_EMBEDDED_HTML_SETTING,
     FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING,
     FORMAT_EMBEDDED_MARKDOWN_SETTING,
+    FORMAT_EMBEDDED_SHELL_SETTING,
+    FORMAT_EMBEDDED_XML_SETTING,
+    FORMAT_EMBEDDED_SQL_SETTING,
+    FORMAT_EMBEDDED_TOML_SETTING,
   ]);
   const indentation: Indentation = isIndentation(values[INDENTATION_SETTING])
     ? values[INDENTATION_SETTING]
@@ -211,6 +256,10 @@ export async function loadPrettierSettings(): Promise<PrettierSettings> {
       html: values[FORMAT_EMBEDDED_HTML_SETTING] === true,
       yamlGraphql: values[FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING] === true,
       markdown: values[FORMAT_EMBEDDED_MARKDOWN_SETTING] === true,
+      shell: values[FORMAT_EMBEDDED_SHELL_SETTING] === true,
+      xml: values[FORMAT_EMBEDDED_XML_SETTING] === true,
+      sql: values[FORMAT_EMBEDDED_SQL_SETTING] === true,
+      toml: values[FORMAT_EMBEDDED_TOML_SETTING] === true,
     },
   };
 }

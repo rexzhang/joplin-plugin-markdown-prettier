@@ -5,7 +5,8 @@
 - feat(settings): add prettier formatting options
   - Expose printWidth, proseWrap, indentation, and endOfLine
   - Group settings by control type and label line endings with their operating systems
-  - Add per-group switches for embedded JavaScript/TypeScript/JSX/JSON, CSS/SCSS/Less, HTML/Vue, YAML/GraphQL, and Markdown code block formatting
+  - Add per-group switches for embedded JavaScript/TypeScript/JSX/JSON, CSS/SCSS/Less, HTML/Vue, YAML/GraphQL, Markdown, Shell, XML/SVG, SQL, and TOML code block formatting
+  - Use @dprint/toml through a local Prettier adapter for TOML formatting
   - Group the embedded code block switches under Advanced settings
   - Add optional diff preview before applying changes, including sync formatting
   - Add toast feedback for manual formatting
