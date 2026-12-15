@@ -15,6 +15,11 @@ const INDENTATION_SETTING = "indentation";
 const END_OF_LINE_SETTING = "endOfLine";
 const SHOW_DIFF_PREVIEW_SETTING = "showDiffPreview";
 const DISPLAY_TOAST_MESSAGES_SETTING = "displayToastMessages";
+const FORMAT_EMBEDDED_JAVASCRIPT_SETTING = "formatEmbeddedJavaScript";
+const FORMAT_EMBEDDED_CSS_SETTING = "formatEmbeddedCss";
+const FORMAT_EMBEDDED_HTML_SETTING = "formatEmbeddedHtml";
+const FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING = "formatEmbeddedYamlGraphql";
+const FORMAT_EMBEDDED_MARKDOWN_SETTING = "formatEmbeddedMarkdown";
 
 function isProseWrap(value: unknown): value is ProseWrap {
   return value === "preserve" || value === "always" || value === "never";
@@ -107,6 +112,51 @@ export async function registerSettings() {
       label: "Format current note before sync",
       description: "Automatically format the current note when synchronization starts",
     },
+    [FORMAT_EMBEDDED_JAVASCRIPT_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format JavaScript, TypeScript, JSX, and JSON code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_CSS_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format CSS, SCSS, and Less code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_HTML_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format HTML and Vue code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format YAML and GraphQL code blocks",
+      description: "Format matching fenced code blocks with Prettier",
+    },
+    [FORMAT_EMBEDDED_MARKDOWN_SETTING]: {
+      section: SETTINGS_SECTION,
+      type: SettingItemType.Bool,
+      value: false,
+      public: true,
+      advanced: true,
+      label: "Format Markdown code blocks",
+      description: "Format nested fenced Markdown code blocks with Prettier",
+    },
     [SHOW_DIFF_PREVIEW_SETTING]: {
       section: SETTINGS_SECTION,
       type: SettingItemType.Bool,
@@ -136,6 +186,11 @@ export async function loadPrettierSettings(): Promise<PrettierSettings> {
     PROSE_WRAP_SETTING,
     INDENTATION_SETTING,
     END_OF_LINE_SETTING,
+    FORMAT_EMBEDDED_JAVASCRIPT_SETTING,
+    FORMAT_EMBEDDED_CSS_SETTING,
+    FORMAT_EMBEDDED_HTML_SETTING,
+    FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING,
+    FORMAT_EMBEDDED_MARKDOWN_SETTING,
   ]);
   const indentation: Indentation = isIndentation(values[INDENTATION_SETTING])
     ? values[INDENTATION_SETTING]
@@ -150,6 +205,13 @@ export async function loadPrettierSettings(): Promise<PrettierSettings> {
     endOfLine: isEndOfLine(values[END_OF_LINE_SETTING])
       ? values[END_OF_LINE_SETTING]
       : DEFAULT_PRETTIER_SETTINGS.endOfLine,
+    embeddedLanguages: {
+      javascript: values[FORMAT_EMBEDDED_JAVASCRIPT_SETTING] === true,
+      css: values[FORMAT_EMBEDDED_CSS_SETTING] === true,
+      html: values[FORMAT_EMBEDDED_HTML_SETTING] === true,
+      yamlGraphql: values[FORMAT_EMBEDDED_YAML_GRAPHQL_SETTING] === true,
+      markdown: values[FORMAT_EMBEDDED_MARKDOWN_SETTING] === true,
+    },
   };
 }
 

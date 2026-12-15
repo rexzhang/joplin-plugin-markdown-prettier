@@ -28,8 +28,15 @@ Formatting is powered only by Prettier. The following settings are available und
 - Indentation: `2 spaces` (default), `4 spaces`
 - End of line: `LF (macOS, Linux)` (default), `CRLF (Windows)`, `CR (classic Mac OS)`, `Auto (detect from note)`
 - Format current note before sync: on/off, default off
+- Format JavaScript, TypeScript, JSX, and JSON code blocks: on/off, default off
+- Format CSS, SCSS, and Less code blocks: on/off, default off
+- Format HTML and Vue code blocks: on/off, default off
+- Format YAML and GraphQL code blocks: on/off, default off
+- Format Markdown code blocks: on/off, default off
 - Preview changes before applying: on/off, default off; shows a diff with Apply/Cancel for manual formatting and for changes found before sync
 - Display toast messages: on/off, default on; reports manual formatting results and errors
+
+The five embedded code block switches are grouped under the Advanced settings section.
 
 Options from custom Markdown formatters that Prettier does not support, such as heading, list, quote, or table normalization, are not included.
 
