@@ -2,6 +2,8 @@
 
 ## Next
 
+## 0.2.0 - 20261215
+
 - fix(plugin): sync the plugin manager version with package.json
   - Derive the packaged manifest version from package.json during the build
 - feat(settings): add prettier formatting options
