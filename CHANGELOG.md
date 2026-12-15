@@ -2,6 +2,11 @@
 
 ## Next
 
+- feat(settings): add prettier formatting options
+  - Expose printWidth, proseWrap, indentation, and endOfLine
+  - Group settings by control type and label line endings with their operating systems
+  - Add optional diff preview before applying changes, including sync formatting
+  - Add toast feedback for manual formatting
 - feat(settings): add optional format before sync
   - Format the current note when synchronization starts, disabled by default
 - fix(editor): support joplin codemirror 6 and 5

@@ -1,42 +1,21 @@
 import joplin from "api";
-import { ContentScriptType, MenuItemLocation, SettingItemType, ToolbarButtonLocation } from "api/types";
-
-const SETTINGS_SECTION = "markdown-prettier";
-const FORMAT_BEFORE_SYNC_SETTING = "format-before-sync";
-
-async function registerSettings() {
-  await joplin.settings.registerSection(SETTINGS_SECTION, {
-    label: "Markdown Prettier",
-    description: "Settings for Markdown Prettier",
-    iconName: "fas fa-code",
-  });
-  await joplin.settings.registerSettings({
-    [FORMAT_BEFORE_SYNC_SETTING]: {
-      section: SETTINGS_SECTION,
-      type: SettingItemType.Bool,
-      value: false,
-      public: true,
-      label: "Format current note before sync",
-      description: "Automatically format the current note when synchronization starts",
-    },
-  });
-}
-
-async function formatCurrentNote() {
-  await joplin.commands.execute("editor.execCommand", { name: "formatNote", args: [] });
-}
+import { ContentScriptType, MenuItemLocation, ToolbarButtonLocation } from "api/types";
+import { registerDiffPreviewDialog } from "./diffPreview/dialog";
+import { formatCurrentNote } from "./formatNote";
+import { isFormatBeforeSyncEnabled, registerSettings } from "./settings";
 
 joplin.plugins.register({
   onStart: async function () {
     await registerSettings();
+    await registerDiffPreviewDialog();
     await joplin.contentScripts.register(ContentScriptType.CodeMirrorPlugin, "formatter", "./formatter.js");
     await joplin.commands.register({
-      name: 'formatNote',
-      label: 'Format Note',
-      iconName: 'fas fa-code',
+      name: "formatNote",
+      label: "Format Note",
+      iconName: "fas fa-code",
       enabledCondition: "markdownEditorVisible",
       execute: async () => {
-        await formatCurrentNote();
+        await formatCurrentNote({ allowToast: true });
       },
     });
     await joplin.views.menuItems.create('prettyMarkdown', 'formatNote', MenuItemLocation.Edit, { accelerator: 'Alt+Shift+F' });
@@ -53,8 +32,8 @@ joplin.plugins.register({
 
       isFormattingBeforeSync = true;
       try {
-        if (!(await joplin.settings.value(FORMAT_BEFORE_SYNC_SETTING))) return;
-        await formatCurrentNote();
+        if (!(await isFormatBeforeSyncEnabled())) return;
+        await formatCurrentNote({ allowToast: false });
       } catch (error) {
         console.error("Markdown Prettier: failed to format the current note before sync", error);
       } finally {

@@ -1,10 +1,12 @@
 import type { Editor } from "codemirror";
 import type { CodeMirrorControl, ContentScriptContext, MarkdownEditorContentScriptModule } from "api/types";
-import * as prettier from "prettier/standalone";
-import * as markdown from "prettier/plugins/markdown";
 
 type LegacyCodeMirror = {
-  defineExtension(name: string, callback: (this: Editor) => Promise<void>): void;
+  defineExtension(name: "getNoteText", callback: (this: Editor) => string): void;
+  defineExtension(
+    name: "replaceNoteText",
+    callback: (this: Editor, expectedText: string, newText: string) => boolean
+  ): void;
 };
 
 type EditorWrapper = CodeMirrorControl | LegacyCodeMirror;
@@ -13,14 +15,6 @@ type LineColumn = {
   line: number;
   ch: number;
 };
-
-async function formatMarkdown(content: string): Promise<string> {
-  return prettier.format(content, {
-    parser: "markdown",
-    tabWidth: 2,
-    plugins: [markdown],
-  });
-}
 
 function toLineColumn(content: string, offset: number): LineColumn {
   const lines = content.slice(0, offset).split("\n");
@@ -37,49 +31,65 @@ function fromLineColumn(content: string, position: LineColumn): number {
   return offset + Math.min(Math.max(position.ch, 0), lines[line - 1].length);
 }
 
-function registerCodeMirror6Command(controller: CodeMirrorControl) {
-  controller.registerCommand("formatNote", async () => {
+function registerCodeMirror6Commands(controller: CodeMirrorControl) {
+  controller.registerCommand("getNoteText", () => controller.editor.state.doc.toString());
+  controller.registerCommand("replaceNoteText", (expectedText: unknown, newText: unknown) => {
+    if (typeof expectedText !== "string" || typeof newText !== "string") return false;
+
     const view = controller.editor;
     const state = view.state;
-    const content = state.doc.toString();
-    const cursor = toLineColumn(content, state.selection.main.head);
-    const formatted = await formatMarkdown(content);
+    const current = state.doc.toString();
+    if (current !== expectedText || current === newText) return false;
 
-    if (view.state !== state || formatted === content) return;
+    const selection = state.selection.main;
+    const anchor = toLineColumn(current, selection.anchor);
+    const head = toLineColumn(current, selection.head);
 
     view.dispatch({
-      changes: { from: 0, to: state.doc.length, insert: formatted },
-      selection: { anchor: fromLineColumn(formatted, cursor) },
+      changes: { from: 0, to: state.doc.length, insert: newText },
+      selection: {
+        anchor: fromLineColumn(newText, anchor),
+        head: fromLineColumn(newText, head),
+      },
     });
+    return true;
   });
 }
 
-function registerCodeMirror5Command(CodeMirror: LegacyCodeMirror) {
-  CodeMirror.defineExtension("formatNote", async function (this: Editor) {
-    const cursor = this.getCursor();
-    const doc = this.getDoc();
-    const content = doc.getValue();
-    const formatted = await formatMarkdown(content);
-
-    if (doc.getValue() !== content) return;
-
-    const lines = content.split("\n");
-    this.replaceRange(
-      formatted,
-      { line: 0, ch: 0 },
-      { line: lines.length - 1, ch: lines[lines.length - 1].length }
-    );
-    this.setCursor(cursor);
+function registerCodeMirror5Commands(CodeMirror: LegacyCodeMirror) {
+  CodeMirror.defineExtension("getNoteText", function (this: Editor) {
+    return this.getDoc().getValue();
   });
+
+  CodeMirror.defineExtension(
+    "replaceNoteText",
+    function (this: Editor, expectedText: string, newText: string) {
+      if (typeof expectedText !== "string" || typeof newText !== "string") return false;
+
+      const doc = this.getDoc();
+      const current = doc.getValue();
+      if (current !== expectedText || current === newText) return false;
+
+      const cursor = this.getCursor();
+      const lines = current.split("\n");
+      this.replaceRange(
+        newText,
+        { line: 0, ch: 0 },
+        { line: lines.length - 1, ch: lines[lines.length - 1].length }
+      );
+      this.setCursor(cursor);
+      return true;
+    }
+  );
 }
 
 export default function (_context: ContentScriptContext): MarkdownEditorContentScriptModule {
   return {
     plugin: (codeMirrorWrapper: EditorWrapper) => {
       if ("cm6" in codeMirrorWrapper) {
-        registerCodeMirror6Command(codeMirrorWrapper);
+        registerCodeMirror6Commands(codeMirrorWrapper);
       } else {
-        registerCodeMirror5Command(codeMirrorWrapper);
+        registerCodeMirror5Commands(codeMirrorWrapper);
       }
     },
   };

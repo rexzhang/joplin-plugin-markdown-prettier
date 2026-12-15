@@ -17,7 +17,21 @@ You can format notes from Toolbar and Context Menu.
 
 ### Format before sync
 
-Enable `Format current note before sync` in the plugin settings to automatically format the current note when synchronization starts. This option is disabled by default and applies when the note is open in the Markdown editor.
+Enable `Format current note before sync` in the plugin settings to automatically format the current note when synchronization starts. If preview is enabled, changes found during sync formatting are shown in the diff dialog before applying. Sync formatting does not show toast messages. This option is disabled by default and applies when the note is open in the Markdown editor.
+
+### Settings
+
+Formatting is powered only by Prettier. The following settings are available under `Markdown Prettier`:
+
+- Print width: integer, default `80`
+- Prose wrap: `preserve` (default), `always`, `never`
+- Indentation: `2 spaces` (default), `4 spaces`
+- End of line: `LF (macOS, Linux)` (default), `CRLF (Windows)`, `CR (classic Mac OS)`, `Auto (detect from note)`
+- Format current note before sync: on/off, default off
+- Preview changes before applying: on/off, default off; shows a diff with Apply/Cancel for manual formatting and for changes found before sync
+- Display toast messages: on/off, default on; reports manual formatting results and errors
+
+Options from custom Markdown formatters that Prettier does not support, such as heading, list, quote, or table normalization, are not included.
 
 ### Shortcut
 
