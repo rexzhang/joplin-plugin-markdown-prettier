@@ -1,5 +1,14 @@
 # Changelog
 
+## Next
+
+- fix(editor): support joplin codemirror 6 and 5
+  - Sync plugin API declarations with Joplin v3.8.4
+  - Handle async formatting without overwriting concurrent edits
+- build(deps): upgrade dependencies to latest versions
+  - Migrate to Prettier 3, Webpack 5, TypeScript 7, and ESM tooling
+  - Replace Yarn with npm and update release workflow to Node 24
+
 ## [0.1.3](https://github.com/shufo/joplin-plugin-markdown-prettier/compare/v0.1.2...v0.1.3) (2022-07-22)
 
 
