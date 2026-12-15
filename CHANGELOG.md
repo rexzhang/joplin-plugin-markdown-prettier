@@ -2,6 +2,8 @@
 
 ## Next
 
+- feat(settings): add optional format before sync
+  - Format the current note when synchronization starts, disabled by default
 - fix(editor): support joplin codemirror 6 and 5
   - Sync plugin API declarations with Joplin v3.8.4
   - Handle async formatting without overwriting concurrent edits

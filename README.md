@@ -15,6 +15,10 @@ You can format notes from Toolbar and Context Menu.
 
 <img src="https://user-images.githubusercontent.com/1641039/173964690-da645016-d413-461a-b1fb-6dd132855550.gif" width="650">
 
+### Format before sync
+
+Enable `Format current note before sync` in the plugin settings to automatically format the current note when synchronization starts. This option is disabled by default and applies when the note is open in the Markdown editor.
+
 ### Shortcut
 
 Windows: `Alt + Shift + F`
