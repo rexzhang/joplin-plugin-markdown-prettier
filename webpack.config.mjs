@@ -31,6 +31,7 @@ const userConfig = {
 
 const manifestPath = `${srcDir}/manifest.json`;
 const packageJsonPath = `${rootDir}/package.json`;
+const packageVersion = JSON.parse(fs.readFileSync(packageJsonPath, 'utf8')).version;
 const allPossibleCategories = ['appearance', 'developer tools', 'productivity', 'themes', 'integrations', 'viewer', 'search', 'tags', 'editor', 'files', 'personal knowledge management'];
 const manifest = readManifest(manifestPath);
 const pluginArchiveFilePath = path.resolve(publishDir, `${manifest.id}.jpl`);
@@ -125,7 +126,7 @@ function onBuildCompleted() {
 	try {
 		fs.removeSync(path.resolve(publishDir, 'index.js'));
 		createPluginArchive(distDir, pluginArchiveFilePath);
-		createPluginInfo(manifestPath, pluginInfoFilePath, pluginArchiveFilePath);
+		createPluginInfo(path.resolve(distDir, 'manifest.json'), pluginInfoFilePath, pluginArchiveFilePath);
 		validatePackageJson();
 	} catch (error) {
 		console.error(chalk.red(error.message));
@@ -189,7 +190,17 @@ const pluginConfig = {
 							// already copied into /dist so we don't copy them.
 							'**/*.ts',
 							'**/*.tsx',
+							'manifest.json',
 						],
+					},
+				},
+				{
+					from: path.resolve(rootDir, 'src/manifest.json'),
+					to: path.resolve(rootDir, 'dist/manifest.json'),
+					transform(content) {
+						const manifestJson = JSON.parse(content.toString());
+						manifestJson.version = packageVersion;
+						return `${JSON.stringify(manifestJson, null, 2)}\n`;
 					},
 				},
 				{

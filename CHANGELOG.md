@@ -2,6 +2,8 @@
 
 ## Next
 
+- fix(plugin): sync the plugin manager version with package.json
+  - Derive the packaged manifest version from package.json during the build
 - feat(settings): add prettier formatting options
   - Expose printWidth, proseWrap, indentation, and endOfLine
   - Group settings by control type and label line endings with their operating systems
