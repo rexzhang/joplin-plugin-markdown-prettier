@@ -2,6 +2,9 @@
 
 ## Next
 
+- fix(editor): keep cursor position in view after formatting
+  - Map the selection across formatting changes and scroll it back into view
+
 ## 0.2.0 - 20261215
 
 - fix(plugin): sync the plugin manager version with package.json
